@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Meterline-2</title>
-<style>body{font-family:Arial;text-align:center;padding:20px}input{padding:10px;font-size:18px;width:150px}button{padding:10px 20px;font-size:18px;background:green;color:white;border:none;border-radius:8px}select{padding:10px;font-size:18px}.box{border:1px solid #ccc;padding:15px;border-radius:10px;margin-top:15px}</style></head>
+<style>body{font-family:Arial;text-align:center;padding:20px}input{padding:10px;font-size:18px;width:150px}button{padding:10px 20px;font-size:18px;background:green;color:white;border:none;border-radius:8px}select{padding:10px;font-size:18px}.box{border:1px solid #ccc;padding:15px;border-radius:10px;margin-top:15px}.hist{text-align:left;font-size:14px;margin-top:10px}.reset{background:red;margin-top:10px}</style></head>
 <body><h2>Meterline-2</h2>
-<select id="type" onchange="showLast()"><option>Home</option><option>Shop</option></select><br><br>
+<select id="type" onchange="showAll()"><option>Home</option><option>Shop</option></select><br><br>
 <input id="v" type="number" placeholder="Reading pettu"><br><br>
 <button onclick="save()">Save</button>
-<div class="box"><div id="msg">Reading pettu</div><div id="bill" style="font-size:22px;font-weight:bold;color:green;margin-top:10px"></div></div>
+<div class="box"><div id="msg">Reading pettu</div><div id="bill" style="font-size:22px;font-weight:bold;color:green;margin-top:10px"></div><div id="hist" class="hist"></div></div>
+<button class="reset" onclick="resetAll()">Reset (Kotha Month)</button>
 <script>
-function getLast(){return localStorage.getItem('last_'+document.getElementById('type').value)||0;}
-function showLast(){let l=getLast();document.getElementById('msg').innerText=l?'Last Reading: '+l:'Reading pettu';document.getElementById('bill').innerText='';}
-showLast();
-function save(){let v=document.getElementById('v').value;if(!v) return;let last=getLast();let t=document.getElementById('type').value;if(last==0){document.getElementById('msg').innerText='First Reading Saved: '+v;document.getElementById('bill').innerText='';}else{let u=v-last;let b=u*5;document.getElementById('msg').innerText='Units: '+u+' | Last: '+last;document.getElementById('bill').innerText='Bill: Rs. '+b;}localStorage.setItem('last_'+t,v);document.getElementById('v').value='';}
+function key(){return 'hist_'+document.getElementById('type').value;}
+function getHist(){try{return JSON.parse(localStorage.getItem(key()))||[]}catch(e){return[]}}
+function showAll(){let h=getHist();let msg=document.getElementById('msg');let bill=document.getElementById('bill');if(h.length==0){msg.innerText='Reading pettu';bill.innerText='';}else{let l=h[h.length-1];msg.innerText='Last Reading: '+l.v+' ('+l.d+')';bill.innerText='';}let html='<b>History:</b><br>';h.slice().reverse().forEach((x,i)=>{html+=(h.length-i)+'. '+x.d+' - Reading: '+x.v+' | Units: '+(x.u||0)+' | Bill: '+(x.b||0)+'<br>'});document.getElementById('hist').innerHTML=h.length?html:'';}
+showAll();
+function save(){let v=document.getElementById('v').value;if(!v) return;let h=getHist();let last=h.length?h[h.length-1].v:0;let d=new Date().toLocaleDateString('en-IN');let u=0,b=0;if(last!=0){u=v-last;b=u*5;document.getElementById('msg').innerText='Units: '+u+' | Last: '+last;document.getElementById('bill').innerText='Bill: Rs. '+b;}else{document.getElementById('msg').innerText='First Reading Saved: '+v;document.getElementById('bill').innerText='';}h.push({v:parseFloat(v),u:u,b:b,d:d});localStorage.setItem(key(),JSON.stringify(h));document.getElementById('v').value='';showAll();}
+function resetAll(){if(confirm('Ee type history delete cheyala?')){localStorage.removeItem(key());showAll();}}
 </script></body></html>
