@@ -12,12 +12,9 @@ h1{text-align:center;color:#4f46e5;margin:0;font-size:28px}
 p.sub{text-align:center;color:#666;margin:5px 0 20px}
 label{font-weight:bold;display:block;margin:12px 0 5px}
 select,input{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;font-size:16px;outline:none}
-select:focus,input:focus{border-color:#4f46e5}
 button{width:100%;padding:14px;background:#4f46e5;color:white;border:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:18px;cursor:pointer}
-button:active{transform:scale(.98)}
 .result{background:#eef2ff;border-radius:12px;padding:14px;margin-top:15px;text-align:center;display:none}
 .result b{font-size:22px;color:#4f46e5}
-.hist{margin-top:20px}
 .item{background:#f8fafc;border-left:4px solid #4f46e5;padding:10px 12px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between}
 .item small{color:#666}
 .del{background:#ef4444;padding:6px 10px;width:auto;margin:0;font-size:13px}
@@ -31,16 +28,40 @@ button:active{transform:scale(.98)}
 <select id="type"><option value="Home">🏠 Home</option><option value="Shop">🏪 Shop</option></select>
 <label>Enter Meter Reading</label>
 <input type="number" id="reading" placeholder="Ex: 1250" inputmode="numeric">
-<button onclick="save()">💾 Save Reading</button>
+<button onclick="saveReading()">💾 Save Reading</button>
 <div class="result" id="res"></div>
-<div class="hist">
 <h3>📋 History</h3>
 <div id="list"><p style="color:#888;text-align:center">Inka readings levu</p></div>
 <button class="del" onclick="clearAll()">🗑️ Clear All</button>
-</div>
 </div>
 <script>
 let data = JSON.parse(localStorage.getItem('meterline')||'[]');
 function render(){
   let list=document.getElementById('list');
-  if(data.length==0){list.innerHTML='<p style="color:#888;text-align:center">Inka readings lev
+  if(data.length==0){list.innerHTML='<p style="color:#888;text-align:center">Inka readings levu</p>';return}
+  let html='';
+  for(let i=data.length-1;i>=0;i--){let d=data[i];html+='<div class="item"><div><b>'+d.type+'</b><br><small>'+d.date+'</small></div><div style="text-align:right"><b>'+d.reading+'</b><br><small>'+(d.units>0?'+ '+d.units+' units':'First reading')+'</small></div></div>'}
+  list.innerHTML=html;
+}
+function saveReading(){
+  let type=document.getElementById('type').value;
+  let val=parseFloat(document.getElementById('reading').value);
+  if(!val){alert('Reading enter chey bro!');return}
+  let prev=null;
+  for(let i=data.length-1;i>=0;i--){if(data[i].type==type){prev=data[i];break}}
+  let units = prev ? val - prev.reading : 0;
+  if(prev && units<0){alert('Kotha reading paatha kanna thakkuva undi!');return}
+  data.push({type:type,reading:val,units:units,date:new Date().toLocaleString('en-IN')});
+  localStorage.setItem('meterline',JSON.stringify(data));
+  let res=document.getElementById('res');
+  res.style.display='block';
+  if(units>0){res.innerHTML='Saved! ✅<br><b>'+units+' Units</b> vadav <br><small>'+prev.reading+' → '+val+'</small>'}
+  else{res.innerHTML='Saved! ✅<br><b>First Reading: '+val+'</b>'}
+  document.getElementById('reading').value='';
+  render();
+}
+function clearAll(){if(confirm('Anni delete cheyala?')){data=[];localStorage.removeItem('meterline');render();}}
+render();
+</script>
+</body>
+</html>
