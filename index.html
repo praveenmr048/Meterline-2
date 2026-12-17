@@ -1,46 +1,14 @@
 <!DOCTYPE html>
-<html lang="te">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Meterline ⚡</title>
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#eef2ff;padding:15px}
-.card{background:white;border-radius:20px;padding:20px;max-width:450px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.1)}
-h1{text-align:center;color:#4f46e5;margin:0}
-p{text-align:center;color:#666}
-label{font-weight:bold;display:block;margin:12px 0 5px}
-select,input{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;font-size:16px}
-button{width:100%;padding:14px;background:#4f46e5;color:white;border:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:18px}
-.box{background:#eef2ff;padding:14px;border-radius:12px;margin-top:15px;text-align:center;display:none}
-.box b{font-size:22px;color:#4f46e5}
-.bill{color:#059669;font-size:20px;font-weight:bold}
-</style>
-</head>
-<body>
-<div class="card">
-<h1>Meterline ⚡</h1>
-<p>Meter Reading App</p>
-<label>Select Type</label>
-<select id="type"><option>🏠 Home</option><option>🏪 Shop</option></select>
-<label>Enter Meter Reading</label>
-<input type="number" id="reading" placeholder="Ex: 1250">
-<button onclick="mySave()">💾 Save Reading</button>
-<div class="box" id="res"></div>
-</div>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Meterline-2</title>
+<style>body{font-family:Arial;text-align:center;padding:20px}input{padding:10px;font-size:18px;width:150px}button{padding:10px 20px;font-size:18px;background:green;color:white;border:none;border-radius:8px}select{padding:10px;font-size:18px}.box{border:1px solid #ccc;padding:15px;border-radius:10px;margin-top:15px}</style></head>
+<body><h2>Meterline-2</h2>
+<select id="type" onchange="showLast()"><option>Home</option><option>Shop</option></select><br><br>
+<input id="v" type="number" placeholder="Reading pettu"><br><br>
+<button onclick="save()">Save</button>
+<div class="box"><div id="msg">Reading pettu</div><div id="bill" style="font-size:22px;font-weight:bold;color:green;margin-top:10px"></div></div>
 <script>
-let last = 0;
-function mySave(){
-  let v = document.getElementById('reading').value;
-  if(!v){alert('Reading enter chey!');return}
-  let r = document.getElementById('res');
-  r.style.display='block';
-  if(last==0){ r.innerHTML = 'Saved! ✅<br><b>First Reading: '+v+'</b>'; }
-  else { let u = v - last; let bill = u * 5; r.innerHTML = 'Saved! ✅<br><b>'+u+' Units</b><br>'+last+' → '+v+'<br><span class="bill">💰 Bill: Rs. '+bill+'</span><br><small>1 Unit = Rs. 5</small>'; }
-  last = Number(v);
-  document.getElementById('reading').value='';
-}
-</script>
-</body>
-</html>
+function getLast(){return localStorage.getItem('last_'+document.getElementById('type').value)||0;}
+function showLast(){let l=getLast();document.getElementById('msg').innerText=l?'Last Reading: '+l:'Reading pettu';document.getElementById('bill').innerText='';}
+showLast();
+function save(){let v=document.getElementById('v').value;if(!v) return;let last=getLast();let t=document.getElementById('type').value;if(last==0){document.getElementById('msg').innerText='First Reading Saved: '+v;document.getElementById('bill').innerText='';}else{let u=v-last;let b=u*5;document.getElementById('msg').innerText='Units: '+u+' | Last: '+last;document.getElementById('bill').innerText='Bill: Rs. '+b;}localStorage.setItem('last_'+t,v);document.getElementById('v').value='';}
+</script></body></html>
