@@ -1,4 +1,4 @@
- html>
+<!DOCTYPE html>
 <html lang="te">
 <head>
 <meta charset="UTF-8">
@@ -12,9 +12,10 @@ h1{text-align:center;color:#4f46e5;margin:0}
 p{text-align:center;color:#666}
 label{font-weight:bold;display:block;margin:12px 0 5px}
 select,input{width:100%;padding:13px;border:2px solid #ddd;border-radius:12px;font-size:16px}
-button{width:100%;padding:14px;<!DOCTYPEbackground:#4f46e5;color:white;border:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:18px}
+button{width:100%;padding:14px;background:#4f46e5;color:white;border:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:18px}
 .box{background:#eef2ff;padding:14px;border-radius:12px;margin-top:15px;text-align:center;display:none}
 .box b{font-size:22px;color:#4f46e5}
+.bill{color:#059669;font-size:20px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -36,7 +37,7 @@ function mySave(){
   let r = document.getElementById('res');
   r.style.display='block';
   if(last==0){ r.innerHTML = 'Saved! ✅<br><b>First Reading: '+v+'</b>'; }
-  else { let u = v - last; r.innerHTML = 'Saved! ✅<br><b>'+u+' Units</b><br>'+last+' → '+v; }
+  else { let u = v - last; let bill = u * 5; r.innerHTML = 'Saved! ✅<br><b>'+u+' Units</b><br>'+last+' → '+v+'<br><span class="bill">💰 Bill: Rs. '+bill+'</span><br><small>1 Unit = Rs. 5</small>'; }
   last = Number(v);
   document.getElementById('reading').value='';
 }
